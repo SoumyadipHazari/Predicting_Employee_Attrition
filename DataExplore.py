@@ -2,6 +2,9 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
+import warnings
+warnings.filterwarnings('ignore')
+
 
 train = pd.read_csv('train.csv')
 test = pd.read_csv('test.csv')
@@ -12,10 +15,10 @@ sample_submission = pd.read_csv('sample_submission.csv')
 train_cc = train.copy()
 test_cc = test.copy()
 
-print("shape of the train data:", train.shape)
-print("shape of the test data:", test.shape)
-print("shape of the copied train data -- ",train_cc.shape)
-print("shape of the copied test data",test_cc.shape)
+print("shape of the train data:", train.shape) #Shape of the train data: (699689, 29)
+print("shape of the test data:", test.shape) #Shape of the test data: (699689, 28)
+print("shape of the copied train data -- ",train_cc.shape) #Shape of the copied train data: (699689, 29)
+print("shape of the copied test data",test_cc.shape) #Shape of the copied test data: (699689, 28)
 
 #first 5 rows of the train and test table
 print("="*50)
@@ -25,8 +28,71 @@ print(test_cc.head(5))
 
 print("="*50)
 train_cc.info()
+
+"""
+ #   Column                         Non-Null Count   Dtype  
+---  ------                         --------------   -----  
+ 0   id                             699689 non-null  int64  
+ 1   age                            699689 non-null  int64  
+ 2   job_level                      699689 non-null  int64  
+ 3   monthly_income                 699689 non-null  int64  
+ 4   stock_option_level             699689 non-null  int64  
+ 5   salary_hike_pct                699689 non-null  float64
+ 6   years_at_company               699689 non-null  float64
+ 7   total_working_years            699689 non-null  float64
+ 8   years_since_promotion          699689 non-null  float64
+ 9   num_prior_companies            699689 non-null  int64  
+ 10  commute_minutes                699689 non-null  int64  
+ 11  overtime_hours_per_week        699689 non-null  float64
+ 12  business_travel_days_per_year  699689 non-null  int64  
+ 13  training_hours                 699689 non-null  int64  
+ 14  manager_support_score          699689 non-null  float64
+ 15  burnout_score                  699689 non-null  float64
+ 16  engagement_score               699689 non-null  float64
+ 17  work_life_balance_score        699689 non-null  float64
+ 18  performance_rating             699689 non-null  int64  
+ 19  last_review_score              699689 non-null  float64
+ 20  perceived_ai_job_risk          699689 non-null  float64
+ 21  gender                         699689 non-null  str    
+ 22  marital_status                 699689 non-null  str    
+ 23  education_level                699689 non-null  str    
+ 24  department                     699689 non-null  str    
+ 25  job_role                       699689 non-null  str    
+ 26  work_mode                      699689 non-null  str    
+ 27  uses_ai_tools_at_work          699689 non-null  bool   
+ 28  attrition                      699689 non-null  str    
+dtypes: bool(1), float64(11), int64(10), str(7)
+
+"""
+
 print("Columns only in train:", sorted(set(train_cc.columns) - set(test_cc.columns)))
-print("Columns only in train:", sorted(set(test_cc.columns) - set(train_cc.columns)))
+print("Columns only in test:", sorted(set(test_cc.columns) - set(train_cc.columns)))
 
 # so from the columns only in train we can confirm that 'attrition' is the target column
 
+# Columns only in train: ['attrition']
+# columns only in test: [] 
+
+
+# Target Feature Distribution
+print("Number of listings for each attrition class:")
+target_counts = train_cc['attrition'].value_counts().sort_index()
+target_percentage = train_cc['attrition'].value_counts(normalize=True).sort_index() * 100
+
+target_distribution = pd.DataFrame({'Count': target_counts, 'Percentage': target_percentage.round(2)}).reset_index()
+print(target_distribution)
+
+# plt figure for the target distribution
+plt.figure(figsize=(8, 6))
+sns.barplot(x=target_counts.index, y= target_counts.values)
+
+plt.title('Distribution of Attrition Classes')
+plt.xlabel('Attrition Class')
+plt.ylabel('Count')
+plt.tight_layout()
+plt.show()
+
+
+print("Number of unique values for attrition class:", train_cc['attrition'].nunique())
+
+print("Missing target values in attrition column:", train_cc["attrition"].isna().sum())
