@@ -82,6 +82,14 @@ target_percentage = train_cc['attrition'].value_counts(normalize=True).sort_inde
 target_distribution = pd.DataFrame({'Count': target_counts, 'Percentage': target_percentage.round(2)}).reset_index()
 print(target_distribution)
 
+"""
+Number of listings for each attrition class:
+attrition   Count  Percentage
+    No      575202       82.21
+    Yes     124487       17.79
+
+"""
+
 # plt figure for the target distribution
 plt.figure(figsize=(8, 6))
 sns.barplot(x=target_counts.index, y= target_counts.values)
@@ -96,3 +104,22 @@ plt.show()
 print("Number of unique values for attrition class:", train_cc['attrition'].nunique())
 
 print("Missing target values in attrition column:", train_cc["attrition"].isna().sum())
+
+"""
+Number of unique values for attrition class: 2
+Missing target values in attrition column: 0
+
+"""
+# Numeirical Features Distribution
+
+numerical_features = train_cc.select_dtypes("number").columns.drop(['id'])
+print("Total numerical features present in the train dataset:", len(numerical_features))
+
+numerical_summary = train_cc[numerical_features].describe().T.round(2)
+
+numerical_summary['skew'] = train_cc[numerical_features].skew().round(2)
+numerical_summary['target_corr'] = train_cc[numerical_features].corrwith(train_cc['attrition'].map({'No': 0, 'Yes': 1})).round(3)
+numerical_summary = numerical_summary.sort_values("skew", ascending=False)
+
+print(numerical_summary)
+
