@@ -5,10 +5,14 @@ import seaborn as sns
 import warnings
 warnings.filterwarnings('ignore')
 
+from pathlib import Path
 
-train = pd.read_csv('train.csv')
-test = pd.read_csv('test.csv')
-sample_submission = pd.read_csv('sample_submission.csv')
+Base_path = Path(__file__).resolve().parent
+
+
+train = pd.read_csv(Base_path / 'train.csv')
+test = pd.read_csv(Base_path / 'test.csv')
+sample_submission = pd.read_csv(Base_path / 'sample_submission.csv')
 
 #shape of the both train and test dataset
 
@@ -122,4 +126,41 @@ numerical_summary['target_corr'] = train_cc[numerical_features].corrwith(train_c
 numerical_summary = numerical_summary.sort_values("skew", ascending=False)
 
 print(numerical_summary)
+
+numerical_df = train_cc[numerical_features]
+Q1 = numerical_df.quantile(0.25)
+Q2 = numerical_df.quantile(0.5)
+Q3 = numerical_df.quantile(0.75)
+
+IQR = Q3 - Q1
+
+Outlier_summary = pd.DataFrame({"unique values": numerical_df.nunique(), "IQR Outlier Count": ((numerical_df < (Q1 - 1.5 * IQR)) | (numerical_df > (Q3 + 1.5 * IQR))).sum()})
+
+print(Outlier_summary.round(2))
+
+"""
+
+Features                            unique values  IQR Outlier Count
+age                                       44                843
+job_level                                  5                  0
+monthly_income                          5446              13661
+stock_option_level                         4              34321
+salary_hike_pct                          218               5869
+years_at_company                         182               1038
+total_working_years                      285               1605
+years_since_promotion                    112              15494
+num_prior_companies                        9              40902
+commute_minutes                           72                  0
+overtime_hours_per_week                  320              17447
+business_travel_days_per_year             39                 14
+training_hours                            50                462
+manager_support_score                     91               2585
+burnout_score                             91               5167
+engagement_score                          91               2643
+work_life_balance_score                   90              10945
+performance_rating                         4                  0
+last_review_score                         65               5024
+perceived_ai_job_risk                     91               1577
+
+"""
 
