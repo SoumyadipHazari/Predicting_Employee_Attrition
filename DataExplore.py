@@ -164,3 +164,8 @@ perceived_ai_job_risk                     91               1577
 
 """
 
+train_cc[numerical_features].hist(bins = 30, figsize = (15,10), edgecolor = "black")
+plt.suptitle("Histogram of numerical features", y = 1.05)
+
+plt.tight_layout()
+plt.show()
