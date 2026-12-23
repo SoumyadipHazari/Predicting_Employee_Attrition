@@ -122,6 +122,7 @@ print("Total numerical features present in the train dataset:", len(numerical_fe
 numerical_summary = train_cc[numerical_features].describe().T.round(2)
 
 numerical_summary['skew'] = train_cc[numerical_features].skew().round(2)
+numerical_summary["kurtosis"] = train_cc[numerical_features].kurtosis().round(2)
 numerical_summary['target_corr'] = train_cc[numerical_features].corrwith(train_cc['attrition'].map({'No': 0, 'Yes': 1})).round(3)
 numerical_summary = numerical_summary.sort_values("skew", ascending=False)
 
@@ -169,3 +170,31 @@ plt.suptitle("Histogram of numerical features", y = 1.05)
 
 plt.tight_layout()
 plt.show()
+
+# function for the skewness and kurtosis
+
+def skew_metric(skew_value):
+    if skew_value < -1:
+        return "Highly Negatively Skewed"
+    elif -1 <= skew_value < -0.5:
+        return "Moderately Negatively Skewed"
+    elif -0.5 <= skew_value < 0:
+        return "Slightly Negatively Skewed"
+    elif 0 <= skew_value < 0.5:
+        return "Approximately Symmetrical"
+    elif 0.5 <= skew_value < 1:
+        return "Moderately Positively Skewed"
+    else:
+        return "Highly Positively Skewed"
+
+def kurt_metric(kurt_value):
+    if kurt_value < -0.5:
+        return "Platykuric"
+    elif -0.5 <= kurt_value < 0.5:
+        return "Mesokurtic"
+    else:
+        return "Leptokurtic"
+
+numerical_summary['skewness_category'] = numerical_summary['skew'].apply(skew_metric)
+numerical_summary['kurtosis_category'] = numerical_summary['kurtosis'].apply(kurt_metric)
+print(numerical_summary[['skew', 'skewness_category', 'kurtosis', 'kurtosis_category']])
