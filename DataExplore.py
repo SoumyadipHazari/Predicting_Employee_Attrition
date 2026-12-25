@@ -128,43 +128,6 @@ numerical_summary = numerical_summary.sort_values("skew", ascending=False)
 
 print(numerical_summary)
 
-numerical_df = train_cc[numerical_features]
-Q1 = numerical_df.quantile(0.25)
-Q2 = numerical_df.quantile(0.5)
-Q3 = numerical_df.quantile(0.75)
-
-IQR = Q3 - Q1
-
-Outlier_summary = pd.DataFrame({"unique values": numerical_df.nunique(), "IQR Outlier Count": ((numerical_df < (Q1 - 1.5 * IQR)) | (numerical_df > (Q3 + 1.5 * IQR))).sum()})
-
-print(Outlier_summary.round(2))
-
-"""
-
-Features                            unique values  IQR Outlier Count
-age                                       44                843
-job_level                                  5                  0
-monthly_income                          5446              13661
-stock_option_level                         4              34321
-salary_hike_pct                          218               5869
-years_at_company                         182               1038
-total_working_years                      285               1605
-years_since_promotion                    112              15494
-num_prior_companies                        9              40902
-commute_minutes                           72                  0
-overtime_hours_per_week                  320              17447
-business_travel_days_per_year             39                 14
-training_hours                            50                462
-manager_support_score                     91               2585
-burnout_score                             91               5167
-engagement_score                          91               2643
-work_life_balance_score                   90              10945
-performance_rating                         4                  0
-last_review_score                         65               5024
-perceived_ai_job_risk                     91               1577
-
-"""
-
 train_cc[numerical_features].hist(bins = 30, figsize = (15,10), edgecolor = "black")
 plt.suptitle("Histogram of numerical features", y = 1.05)
 
@@ -198,3 +161,75 @@ def kurt_metric(kurt_value):
 numerical_summary['skewness_category'] = numerical_summary['skew'].apply(skew_metric)
 numerical_summary['kurtosis_category'] = numerical_summary['kurtosis'].apply(kurt_metric)
 print(numerical_summary[['skew', 'skewness_category', 'kurtosis', 'kurtosis_category']])
+
+numerical_df = train_cc[numerical_features]
+Q1 = numerical_df.quantile(0.25)
+Q2 = numerical_df.quantile(0.5)
+Q3 = numerical_df.quantile(0.75)
+
+IQR = Q3 - Q1
+
+Outlier_summary = pd.DataFrame({"unique values": numerical_df.nunique(),"Q1": Q1, "Median":Q2, "Q3":Q3, "IQR": IQR, "IQR Outlier Count": ((numerical_df < (Q1 - 1.5 * IQR)) | (numerical_df > (Q3 + 1.5 * IQR))).sum()})
+Outlier_summary["Outlier Percentage"] = (Outlier_summary["IQR Outlier Count"] / len(train_cc)) * 100
+print(Outlier_summary.round(2))
+
+"""
+
+Features                            unique values  IQR Outlier Count
+age                                       44                843
+job_level                                  5                  0
+monthly_income                          5446              13661
+stock_option_level                         4              34321
+salary_hike_pct                          218               5869
+years_at_company                         182               1038
+total_working_years                      285               1605
+years_since_promotion                    112              15494
+num_prior_companies                        9              40902
+commute_minutes                           72                  0
+overtime_hours_per_week                  320              17447
+business_travel_days_per_year             39                 14
+training_hours                            50                462
+manager_support_score                     91               2585
+burnout_score                             91               5167
+engagement_score                          91               2643
+work_life_balance_score                   90              10945
+performance_rating                         4                  0
+last_review_score                         65               5024
+perceived_ai_job_risk                     91               1577
+
+"""
+
+# Boxplots for the outlier analysis of numerical features
+
+# Boxplots for the outlier analysis of numerical features
+
+fig, axes = plt.subplots(5, 4, figsize=(24, 20))
+axes = axes.flatten()
+
+for i, numerical_feature in enumerate(numerical_features):
+
+    outlier_pct = Outlier_summary.loc[
+        numerical_feature, "Outlier Percentage"
+    ]
+
+    sns.boxplot(
+        x=train_cc[numerical_feature],
+        ax=axes[i],
+        color="lightblue",
+        whis=1.5,
+        showmeans=True,
+        meanprops={"marker": "D","markerfacecolor": "red","markeredgecolor": "black","markersize": 8},
+        flierprops={"marker": "o","markersize": 2,"alpha": 0.3}
+    )
+
+    axes[i].set_title(
+        f"{numerical_feature}\nOutliers: {outlier_pct:.2f}%",
+        fontsize=11
+    )
+
+    axes[i].set_xlabel("")
+
+plt.suptitle("Numerical Feature Outlier Analysis", fontsize=18)
+plt.tight_layout()
+plt.show()
+
