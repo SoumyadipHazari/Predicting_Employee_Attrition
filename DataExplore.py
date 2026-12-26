@@ -233,3 +233,81 @@ plt.suptitle("Numerical Feature Outlier Analysis", fontsize=18)
 plt.tight_layout()
 plt.show()
 
+
+#Pearson and Spearman Correlation heatmap
+
+target = train_cc["attrition"].map({"No":0, "Yes":1})
+numerical_summary["pearson_corr"] = (train_cc[numerical_features].corrwith(target, method="pearson"))
+
+numerical_summary["spearman_corr"] = (train_cc[numerical_features].corrwith(target, method="spearman"))
+
+
+numerical_summary["corr_difference"] = (
+    numerical_summary["pearson_corr"] -
+    numerical_summary["spearman_corr"]
+).abs()
+
+print(numerical_summary[["pearson_corr", "spearman_corr", "corr_difference"]].round(4))
+
+"""
+                               pearson_corr  spearman_corr  corr_difference
+years_since_promotion                0.1219         0.1139           0.0080
+overtime_hours_per_week              0.2405         0.2177           0.0228
+business_travel_days_per_year        0.0105         0.0092           0.0013
+monthly_income                      -0.0538        -0.0539           0.0002
+stock_option_level                  -0.0144        -0.0151           0.0007
+num_prior_companies                  0.0343         0.0335           0.0009
+job_level                           -0.0528        -0.0529           0.0002
+age                                 -0.0333        -0.0330           0.0003
+burnout_score                        0.3773         0.3689           0.0084
+training_hours                       0.0170         0.0170           0.0000
+salary_hike_pct                     -0.1688        -0.1626           0.0061
+engagement_score                    -0.3790        -0.3691           0.0099
+perceived_ai_job_risk                0.1058         0.1040           0.0018
+performance_rating                  -0.1896        -0.1900           0.0004
+manager_support_score               -0.2905        -0.2830           0.0074
+years_at_company                    -0.0419        -0.0452           0.0033
+work_life_balance_score             -0.2502        -0.2402           0.0100
+total_working_years                 -0.0314        -0.0338           0.0024
+last_review_score                   -0.0894        -0.0862           0.0031
+commute_minutes                      0.1020         0.0966           0.0054
+
+"""
+
+plt.figure(figsize = (8,12))
+sns.heatmap(numerical_summary[["pearson_corr","spearman_corr","corr_difference"]],annot=True, fmt=".3f",cmap="coolwarm",center=0,vmin=-1,vmax=1,linewidths=0.5)
+
+plt.title("Pearson vs Spearman target correlation with numerical features")
+plt.tight_layout()
+plt.show()
+
+# Categorical Features 
+
+categorical_features = train_cc.select_dtypes(exclude="number").drop(columns=["attrition"])
+cat_summary = pd.DataFrame({
+    "Feature": categorical_features.columns,
+    "Unique values count": categorical_features.nunique().values,
+    "Missing %": (categorical_features.isna().mean() * 100).round(2).values,
+    "Top_values": categorical_features.mode().iloc[0].values,
+    "Top share %": [round(categorical_features[c].value_counts(normalize=True).iloc[0] * 100, 1) for c in categorical_features.columns]
+}).sort_values(["Unique values count"], ascending=False)
+
+print(cat_summary)
+
+#hist for the categrorical features
+ncols = 2
+nrows = int(np.ceil(len(categorical_features.columns) / ncols))
+fig,axes = plt.subplots(nrows=nrows, ncols=ncols, figsize=(22, 5*nrows))
+axes = axes.flatten()
+for i, col in enumerate(categorical_features.columns):
+    sns.countplot(data=train_cc, x=col, ax=axes[i],order=train_cc[col].value_counts().index)
+
+axes[i].set_title(f"Distribution of {col}")
+axes[i].set_xlabel(f"Unique values={train_cc[col].nunique()}")
+axes[i].tick_params(axis="x", rotation=45)
+
+for i in range(len(categorical_features.columns), len(axes)):
+    fig.delaxes(axes[i])
+
+plt.tight_layout()
+plt.show()
