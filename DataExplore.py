@@ -1,3 +1,4 @@
+import math
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
@@ -308,6 +309,129 @@ axes[i].tick_params(axis="x", rotation=45)
 
 for i in range(len(categorical_features.columns), len(axes)):
     fig.delaxes(axes[i])
+
+plt.tight_layout()
+plt.show()
+
+# missing value analysis
+
+missing_count = train_cc.isna().sum()
+missing_percentage = (missing_count/len(train_cc))*100
+
+missing_summary = pd.DataFrame({
+    "Missing Count": missing_count,
+    "Missing Percentage": missing_percentage.round(2)
+})
+
+print("Missing Value Summary:")
+print(missing_summary)
+print("Total missing cells:", train_cc.isnull().sum().sum())
+print("Total rows:", len(train))
+print("Total columns:", len(train_cc.columns))
+print("Rows with at least one missing value:", train_cc.isnull().any(axis=1).sum())
+
+"""
+
+                                        Missing Count  Missing Percentage
+id                                         0                 0.0
+age                                        0                 0.0
+job_level                                  0                 0.0
+monthly_income                             0                 0.0
+stock_option_level                         0                 0.0
+salary_hike_pct                            0                 0.0
+years_at_company                           0                 0.0
+total_working_years                        0                 0.0
+years_since_promotion                      0                 0.0
+num_prior_companies                        0                 0.0
+commute_minutes                            0                 0.0
+overtime_hours_per_week                    0                 0.0
+business_travel_days_per_year              0                 0.0
+training_hours                             0                 0.0
+manager_support_score                      0                 0.0
+burnout_score                              0                 0.0
+engagement_score                           0                 0.0
+work_life_balance_score                    0                 0.0
+performance_rating                         0                 0.0
+last_review_score                          0                 0.0
+perceived_ai_job_risk                      0                 0.0
+gender                                     0                 0.0
+marital_status                             0                 0.0
+education_level                            0                 0.0
+department                                 0                 0.0
+job_role                                   0                 0.0
+work_mode                                  0                 0.0
+uses_ai_tools_at_work                      0                 0.0
+attrition                                  0                 0.0
+Total missing cells: 0
+Total rows: 699689
+Total columns: 29
+Rows with at least one missing value: 0
+
+"""
+
+plt.figure(figsize=(10, max(6, len(missing_summary)*0.35)))
+sns.barplot(data=missing_summary.reset_index(names="Feature"), x = "Missing Percentage", y = "Feature")
+plt.title("Percentage of missing values by features")
+plt.xlabel("Missing values (%)")
+plt.ylabel("Feature")
+plt.tight_layout()
+plt.show()
+
+# Duplicate analysis
+
+train_feature = [c for c in train_cc.columns if c not in ["id", "attrition"]]
+duplicate_mask = train_cc.duplicated(subset= train_feature, keep=False)
+duplicate_summary = pd.DataFrame({"check":["Exact Duplicate rows", "Duplicate id values", "Extra duplicate feature rows (keep = 'first')", "All duplicate feature rows (keep=False)"], "count":[train_cc.duplicated().sum(),train_cc["id"].duplicated().sum(),train_cc.duplicated(subset=train_feature).sum(),duplicate_mask.sum()]})
+print(duplicate_summary)
+
+if duplicate_mask.any():
+    print("Target distribution across identical feature rows:")
+    print(train_cc.loc[duplicate_mask,"attrition"].value_counts().sort_index().reset_index())
+
+"""
+
+                                check                count
+0                           Exact Duplicate rows      0
+1                            Duplicate id values      0
+2  Extra duplicate feature rows (keep = 'first')      0
+3        All duplicate feature rows (keep=False)      0
+
+
+"""
+
+# Category features vs target distribution
+
+categorical_cols_to_check = ["gender","marital_status", "education_level", "department", "job_role", "work_mode", "uses_ai_tools_at_work"]
+ncols = 3
+nrows = math.ceil(len(categorical_cols_to_check) / ncols)
+fig,axes = plt.subplots(nrows, ncols, figsize=(22, 6*nrows))
+
+axes = axes.flatten()
+for i, col in enumerate(categorical_cols_to_check):
+    ct = pd.crosstab(
+        train_cc[col],
+        train_cc["attrition"],
+        normalize="index"
+    ) * 100
+
+    ct.plot(
+        kind="bar",
+        stacked=True,
+        ax=axes[i],
+        color=["#3498db", "#e74c3c"],
+        legend=(i == 0)
+    )
+
+    axes[i].set_title(f"Attrition % by {col}")
+    axes[i].set_ylabel("Percentage (%)")
+    axes[i].set_xlabel(
+        f"Unique values = {train_cc[col].nunique()}"
+    )
+    axes[i].set_ylim(0, 100)
+    axes[i].tick_params(axis="x", rotation=45)
+
+for j in range(len(categorical_cols_to_check), len(axes)):
+    fig.delaxes(axes[j])
 
 plt.tight_layout()
 plt.show()
