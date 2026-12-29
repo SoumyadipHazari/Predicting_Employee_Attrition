@@ -42,3 +42,5 @@ def train_catboost(
     results["Model"] = "CatBoost"
     results["Training Time(s)"] = training_time
     results["Best Iteration"] = model.get_best_iteration()
+
+    return model, results
